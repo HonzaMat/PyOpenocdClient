@@ -52,7 +52,7 @@ jobs:
 
       - name: Unzip OpenOCD
         run: |
-          unzip openocd.zip
+          Expand-Archive -Path openocd.zip -DestinationPath . -Force
 
       - name: Install nox
         run: |
