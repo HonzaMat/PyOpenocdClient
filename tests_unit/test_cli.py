@@ -118,7 +118,9 @@ def test_command_failure(monkeypatch, capsys, tcl_retcode, expected_exit_code):
         expected_command="command_which_fails",
         expected_exit_code=expected_exit_code,
         expected_stdout="Command failed blah blah\n",
-        expected_stderr="error: The command has failed (return code: 4).\n",
+        expected_stderr=(
+            f"error: The command has failed (return code: {expected_exit_code}).\n"
+        ),
     )
 
 
