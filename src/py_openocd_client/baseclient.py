@@ -68,7 +68,7 @@ class _PyOpenocdBaseClient:
                 s.close()
             raise OcdConnectionError(
                 "Timed out when trying to connect to OpenOCD "
-                f"at {self._host}, port {self._port} (exceeded {timeout::.1f} sec)"
+                f"at {self._host}, port {self._port} (exceeded {timeout:.1f} sec)"
             ) from e
         except OSError as e:
             with suppress(OSError):

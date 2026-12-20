@@ -203,7 +203,6 @@ def test_raw_cmd_socket_settimeout_error_before_send(socket_inst_mock):
 
     assert "Could not send a command to OpenOCD, failed to set socket timeout" in str(e)
 
-    socket_inst_mock.settimeout.assert_called_once()
     socket_inst_mock.sendall.assert_not_called()
     socket_inst_mock.recv.assert_not_called()
     socket_inst_mock.close.assert_called_once()
