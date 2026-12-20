@@ -11,7 +11,6 @@ class OcdBaseException(Exception):
     Base exception class for all exceptions of PyOpenocdClient.
     """
 
-    pass
 
 
 class OcdCommandFailedError(OcdBaseException):
@@ -141,7 +140,6 @@ class OcdEmptyResponseError(OcdInvalidResponseError):
     .. versionadded:: 0.2.0
     """
 
-    pass
 
 
 class OcdConnectionError(OcdBaseException):
@@ -162,7 +160,6 @@ class OcdConnectionError(OcdBaseException):
 
     """
 
-    pass
 
 
 class _OcdParsingError(OcdBaseException):
@@ -174,4 +171,3 @@ class _OcdParsingError(OcdBaseException):
         It may change between releases.
     """
 
-    pass

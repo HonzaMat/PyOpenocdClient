@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, List, Optional, Tuple, Type
+import types
 
 from .baseclient import _PyOpenocdBaseClient
 from .bp_parser import _BpParser
@@ -124,15 +124,10 @@ class PyOpenocdClient:
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc_val: Optional[BaseException],
-        exc_tb: Optional[Type[Any]],
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: types.TracebackType | None,
     ) -> None:
-        # FIXME:
-        # Parameter "exc_tb" should probably be annotated as Optional[TracebackType],
-        # but then mypy complains this way:
-        # Module "typing" does not explicitly export attribute "TracebackType".
-
         self.disconnect()
 
     def cmd(
@@ -140,7 +135,7 @@ class PyOpenocdClient:
         cmd: str,
         capture: bool = False,
         throw: bool = True,
-        timeout: Optional[float] = None,
+        timeout: float | None = None,
     ) -> OcdCommandResult:
         """
         Send a Tcl command to OpenOCD, wait for its completion and return the
@@ -285,7 +280,7 @@ class PyOpenocdClient:
         """
         self.cmd("halt")
 
-    def resume(self, new_pc: Optional[int] = None) -> None:
+    def resume(self, new_pc: int | None = None) -> None:
         """
         Resume the currently selected target by sending the ``resume`` command.
 
@@ -296,7 +291,7 @@ class PyOpenocdClient:
             cmd += " " + hex(new_pc)
         self.cmd(cmd)
 
-    def step(self, new_pc: Optional[int] = None) -> None:
+    def step(self, new_pc: int | None = None) -> None:
         """
         Perform single-step on the currently selected target by sending
         the ``step`` command.
@@ -403,8 +398,8 @@ class PyOpenocdClient:
         bit_width: int,
         count: int = 1,
         phys: bool = False,
-        timeout: Optional[float] = None,
-    ) -> List[int]:
+        timeout: float | None = None,
+    ) -> list[int]:
         """
         Read data from memory and return them as a list of integers.
         This is a convenience wrapper over the OpenOCD's ``read_memory`` command.
@@ -470,16 +465,16 @@ class PyOpenocdClient:
             raise ValueError(f"Found a value that exceeds {bit_width} bits")
 
     @staticmethod
-    def _make_tcl_list(values: List[int]) -> str:
+    def _make_tcl_list(values: list[int]) -> str:
         return "{" + " ".join(map(hex, values)) + "}"
 
     def write_memory(
         self,
         addr: int,
         bit_width: int,
-        values: List[int],
+        values: list[int],
         phys: bool = False,
-        timeout: Optional[float] = None,
+        timeout: float | None = None,
     ) -> None:
         """
         Write data to memory. This is a convenience wrapper over the OpenOCD's
@@ -513,7 +508,7 @@ class PyOpenocdClient:
             cmd += " phys"
         self.cmd(cmd, timeout=timeout).out.strip()
 
-    def list_bp(self) -> List[BpInfo]:
+    def list_bp(self) -> list[BpInfo]:
         """
         Obtain a list of the currently set breakpoints. Each breakpoint
         is represented by an instance of :py:class:`py_openocd_client.BpInfo`.
@@ -567,7 +562,7 @@ class PyOpenocdClient:
         """
         self.cmd("rbp all")
 
-    def list_wp(self) -> List[WpInfo]:
+    def list_wp(self) -> list[WpInfo]:
         """
         Obtain a list of the currently set watchpoints. Each watchpoint
         is represented by an instance of :py:class:`py_openocd_client.WpInfo`.
@@ -626,7 +621,7 @@ class PyOpenocdClient:
         """
         return self.cmd("version").out.strip()
 
-    def version_tuple(self) -> Tuple[int, int, int]:
+    def version_tuple(self) -> tuple[int, int, int]:
         """
         Return the OpenOCD version as a tuple containing three items -- major,
         minor and patch version.
@@ -656,7 +651,7 @@ class PyOpenocdClient:
         patch = int(match.group(3))
         return major, minor, patch
 
-    def target_names(self) -> List[str]:
+    def target_names(self) -> list[str]:
         """
         Obtain a list of all target names.
 
@@ -745,7 +740,7 @@ class PyOpenocdClient:
         finally:
             self.disconnect()
 
-    def raw_cmd(self, raw_cmd: str, timeout: Optional[float] = None) -> str:
+    def raw_cmd(self, raw_cmd: str, timeout: float | None = None) -> str:
         """
         Low-level method that sends a Tcl command to OpenOCD in its "raw" form --
         exactly as the user has entered it, without wrapping it into any additional

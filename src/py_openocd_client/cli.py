@@ -60,7 +60,7 @@ def parse_args() -> argparse.Namespace:
     )
 
     # Use setattr to not trigger mypy errors.
-    setattr(parser, "color", False)
+    parser.color = False
 
     parser.add_argument(
         "--host",

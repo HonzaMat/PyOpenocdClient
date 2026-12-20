@@ -3,7 +3,6 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 
 @dataclass
@@ -90,7 +89,7 @@ class BpInfo:
     Breakpoint type.
     """
 
-    orig_instr: Optional[int]
+    orig_instr: int | None
     """
     Original instruction. Only relevant to SW breakpoints.
     """

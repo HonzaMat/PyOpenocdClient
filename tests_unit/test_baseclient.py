@@ -110,9 +110,9 @@ def test_raw_cmd_multiple_pieces(select_mock, socket_inst_mock):
 
     ocd_base._socket.recv.side_effect = [
         b"Lorem ip",
-        socket.timeout(),
+        TimeoutError(),
         b"sum dolor s",
-        socket.timeout(),
+        TimeoutError(),
         b"il amet" + _COMMAND_DELIMITER,
     ]
 
