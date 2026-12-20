@@ -57,7 +57,7 @@ def test_cmd_nonexistent(openocd_process):
     res = _run_openocd_cmd(["openocd_cmd", "nonexistent_cmd"])
     assert res.returncode != 0
     assert "invalid command" in res.stdout
-    assert "The command has failed" in res.stderr
+    assert "The Tcl command has failed" in res.stderr
 
 
 @pytest.mark.parametrize(
