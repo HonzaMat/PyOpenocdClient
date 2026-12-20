@@ -97,8 +97,8 @@ def test_raw_cmd(select_mock):
     select_mock.assert_called_once()
     select_mock.assert_called_with([ocd_base._socket], [], [], 0)
 
-    ocd_base._socket.send.assert_called_once()
-    ocd_base._socket.send.assert_called_with(b"some_command" + _COMMAND_DELIMITER)
+    ocd_base._socket.sendall.assert_called_once()
+    ocd_base._socket.sendall.assert_called_with(b"some_command" + _COMMAND_DELIMITER)
 
     ocd_base._socket.recv.assert_called_once()
 
@@ -123,7 +123,7 @@ def test_raw_cmd_multiple_pieces(select_mock, socket_inst_mock):
     select_mock.assert_called_once()
     select_mock.assert_called_with([ocd_base._socket], [], [], 0)
 
-    socket_inst_mock.send.assert_called_once()
-    socket_inst_mock.send.assert_called_with(b"my_command" + _COMMAND_DELIMITER)
+    socket_inst_mock.sendall.assert_called_once()
+    socket_inst_mock.sendall.assert_called_with(b"my_command" + _COMMAND_DELIMITER)
 
     assert ocd_base._socket.recv.call_count == 5

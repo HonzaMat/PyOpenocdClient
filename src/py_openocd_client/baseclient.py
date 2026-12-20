@@ -4,6 +4,7 @@
 import select
 import socket
 import time
+from contextlib import suppress
 from typing import Optional
 
 from .errors import OcdCommandTimeoutError, OcdConnectionError
@@ -53,14 +54,25 @@ class _PyOpenocdBaseClient:
         self._socket: Optional[socket.socket] = None
         self._default_recv_timeout: float = self.DEFAULT_RECV_TIMEOUT
 
-    def connect(self) -> None:
+    def connect(self, timeout: float = 5.0) -> None:
         if self.is_connected():
             raise OcdConnectionError("Already connected")
 
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
+            s.settimeout(timeout)
             s.connect((self._host, self._port))
+            s.settimeout(None)
+        except socket.timeout as e:
+            with suppress(OSError):
+                s.close()
+            raise OcdConnectionError(
+                "Timed out when trying to connect to OpenOCD "
+                f"at {self._host}, port {self._port} (exceeded {timeout:.1f} sec)"
+            ) from e
         except OSError as e:
+            with suppress(OSError):
+                s.close()
             raise OcdConnectionError(
                 f"Could not connect to OpenOCD at {self._host}, port {self._port}"
             ) from e
@@ -71,7 +83,6 @@ class _PyOpenocdBaseClient:
         try:
             s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
         except OSError as e:
-            # Good manners: Try close the socket but don't care if that fails.
             self._close_socket()
             raise OcdConnectionError("Could not set TCP_NODELAY for the socket") from e
 
@@ -149,7 +160,7 @@ class _PyOpenocdBaseClient:
             ) from e
 
         try:
-            self._socket.send(data)
+            self._socket.sendall(data)
         except OSError as e:
             raise OcdConnectionError(
                 "Could not send a command to OpenOCD, socket error occurred"
@@ -164,6 +175,8 @@ class _PyOpenocdBaseClient:
             timeout if timeout is not None else self._default_recv_timeout
         )
 
+        # FIXME: The receive timeout is imprecise - it is always rounded up
+        # to the nearest whole second (due to RECV_POLL_TIMEOUT).
         try:
             self._socket.settimeout(self.RECV_POLL_TIMEOUT)
         except OSError as e:
@@ -249,14 +262,10 @@ class _PyOpenocdBaseClient:
         if disconnect_nicely:
             # shutdown() causes "nice" TCP disconnection via TCP FIN flags
             # as opposed to TCP RST.
-            try:
+            with suppress(OSError):
                 self._socket.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
 
-        try:
+        with suppress(OSError):
             self._socket.close()
-        except OSError:
-            pass
 
         self._socket = None

@@ -75,17 +75,24 @@ class PyOpenocdClient:
         self._port = port
         self._client_base = _PyOpenocdBaseClient(host, port)
 
-    def connect(self) -> None:
+    def connect(self, timeout: float = 5.0) -> None:
         """
         Establish connection to the OpenOCD instance running on *host* and *port*
         specificed in the class constructor.
 
+        ``timeout`` an optional timeout for the connect operation (in seconds).
+        Default is 5 seconds
+
         Raises :py:exc:`OcdConnectionError`:
 
         - if the connection fails,
+        - if the connection is not estabished within the timeout,
         - if called on an already connected instance.
+
+        .. versionadded:: 0.3.0
+           Argument ``timeout``.
         """
-        self._client_base.connect()
+        self._client_base.connect(timeout=timeout)
 
     def disconnect(self) -> None:
         """

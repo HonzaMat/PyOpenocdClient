@@ -68,8 +68,23 @@ def test_connect_error(socket_inst_mock):
     assert "Could not connect to OpenOCD" in str(e)
 
     socket_inst_mock.connect.assert_called_once()
+    socket_inst_mock.close.assert_called_once()
     socket_inst_mock.setsockopt.assert_not_called()
-    socket_inst_mock.close.assert_not_called()
+    assert not ocd_base.is_connected()
+
+
+def test_connect_timeout(socket_inst_mock):
+    socket_inst_mock.connect.side_effect = [socket.timeout("timed out")]
+
+    ocd_base = _PyOpenocdBaseClient("localhost", 6666)
+
+    with pytest.raises(OcdConnectionError) as e:
+        ocd_base.connect()
+    assert "Timed out when trying to connect" in str(e)
+
+    socket_inst_mock.connect.assert_called_once()
+    socket_inst_mock.close.assert_called_once()
+    socket_inst_mock.setsockopt.assert_not_called()
     assert not ocd_base.is_connected()
 
 
@@ -103,7 +118,7 @@ def test_remote_disconnect_before_sending_command(socket_inst_mock, select_mock)
     assert "Connection closed by OpenOCD" in str(e)
 
     socket_inst_mock.recv.assert_called_once()
-    socket_inst_mock.send.assert_not_called()
+    socket_inst_mock.sendall.assert_not_called()
 
     # Must be disconnected after an error
     socket_inst_mock.close.assert_called_once()
@@ -124,7 +139,7 @@ def test_recv_extra_bytes_before_sending_command(socket_inst_mock, select_mock):
     assert "Received unexpected bytes from OpenOCD" in str(e)
 
     socket_inst_mock.recv.assert_called_once()
-    socket_inst_mock.send.assert_not_called()
+    socket_inst_mock.sendall.assert_not_called()
 
     # Must be disconnected after an error
     socket_inst_mock.close.assert_called_once()
@@ -172,7 +187,7 @@ def test_raw_cmd_connection_closed_by_openocd(socket_inst_mock):
 
     assert "Connection closed by OpenOCD" in str(e)
 
-    socket_inst_mock.send.assert_called_once()
+    socket_inst_mock.sendall.assert_called_once()
     socket_inst_mock.recv.assert_called_once()
     assert not ocd_base.is_connected()
 
@@ -188,8 +203,7 @@ def test_raw_cmd_socket_settimeout_error_before_send(socket_inst_mock):
 
     assert "Could not send a command to OpenOCD, failed to set socket timeout" in str(e)
 
-    socket_inst_mock.settimeout.assert_called_once()
-    socket_inst_mock.send.assert_not_called()
+    socket_inst_mock.sendall.assert_not_called()
     socket_inst_mock.recv.assert_not_called()
     socket_inst_mock.close.assert_called_once()
     assert not ocd_base.is_connected()
@@ -212,7 +226,7 @@ def test_raw_cmd_socket_settimeout_error_before_recv(socket_inst_mock):
         in str(e)
     )
 
-    socket_inst_mock.send.assert_called_once()
+    socket_inst_mock.sendall.assert_called_once()
     socket_inst_mock.recv.assert_not_called()
     socket_inst_mock.close.assert_called_once()
     assert not ocd_base.is_connected()
@@ -222,14 +236,14 @@ def test_raw_cmd_socket_send_error(socket_inst_mock):
     ocd_base = _PyOpenocdBaseClient("localhost", 6666)
     ocd_base.connect()
 
-    socket_inst_mock.send.side_effect = OSError("socket send() failed")
+    socket_inst_mock.sendall.side_effect = OSError("socket send() failed")
 
     with pytest.raises(OcdConnectionError) as e:
         ocd_base.raw_cmd("some_cmd")
 
     assert "Could not send a command to OpenOCD, socket error occurred" in str(e)
 
-    socket_inst_mock.send.assert_called_once()
+    socket_inst_mock.sendall.assert_called_once()
     socket_inst_mock.recv.assert_not_called()
     socket_inst_mock.close.assert_called_once()
     assert not ocd_base.is_connected()
@@ -249,7 +263,7 @@ def test_raw_cmd_socket_recv_error_before_send(socket_inst_mock):
 
         assert "Connection to OpenOCD broken for an unknown reason" in str(e)
 
-        socket_inst_mock.send.assert_not_called()
+        socket_inst_mock.sendall.assert_not_called()
         socket_inst_mock.recv.assert_called_once()
         socket_inst_mock.close.assert_called_once()
         assert not ocd_base.is_connected()
@@ -266,7 +280,7 @@ def test_raw_cmd_socket_recv_error_after_send(socket_inst_mock):
 
     assert "Could not receive a response from OpenOCD, socket error occurred" in str(e)
 
-    socket_inst_mock.send.assert_called_once()
+    socket_inst_mock.sendall.assert_called_once()
     socket_inst_mock.recv.assert_called_once()
     socket_inst_mock.close.assert_called_once()
     assert not ocd_base.is_connected()
@@ -285,7 +299,7 @@ def test_raw_cmd_extra_bytes_after_delimiter(socket_inst_mock):
 
     assert "Received extra unexpected byte(s)" in str(e)
 
-    socket_inst_mock.send.assert_called_once()
+    socket_inst_mock.sendall.assert_called_once()
     socket_inst_mock.recv.assert_called_once()
     assert not ocd_base.is_connected()
 
@@ -324,7 +338,7 @@ def test_raw_cmd_too_big_response(socket_inst_mock):
 
         assert "Received too big response" in str(e)
 
-        socket_inst_mock.send.assert_called_once()
+        socket_inst_mock.sendall.assert_called_once()
         assert socket_inst_mock.recv.call_count == 8 * 1024 + 1
         assert not ocd_base.is_connected()
 
