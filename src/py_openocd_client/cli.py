@@ -59,8 +59,9 @@ def parse_args() -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    # Use setattr to not trigger mypy errors.
-    parser.color = False
+    # Use setattr() instead of assignment to not trigger mypy errors on older python
+    # where "color" does not exist.
+    setattr(parser, "color", False)  # noqa: B010
 
     parser.add_argument(
         "--host",

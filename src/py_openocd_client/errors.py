@@ -12,7 +12,6 @@ class OcdBaseException(Exception):
     """
 
 
-
 class OcdCommandFailedError(OcdBaseException):
     """
     Exception which denotes that a Tcl command failed;
@@ -141,7 +140,6 @@ class OcdEmptyResponseError(OcdInvalidResponseError):
     """
 
 
-
 class OcdConnectionError(OcdBaseException):
     """
     Exception that denotes connection errors, for instance:
@@ -161,7 +159,6 @@ class OcdConnectionError(OcdBaseException):
     """
 
 
-
 class _OcdParsingError(OcdBaseException):
     """
     Internal exception that denotes a parsing error.
@@ -170,4 +167,3 @@ class _OcdParsingError(OcdBaseException):
         This exception is not part of the public API of PyOpenocdClient.
         It may change between releases.
     """
-
