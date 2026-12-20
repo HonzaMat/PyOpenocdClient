@@ -80,7 +80,7 @@ def test_connect_timeout(socket_inst_mock):
 
     with pytest.raises(OcdConnectionError) as e:
         ocd_base.connect()
-    assert "Timed out when tying to connect" in str(e)
+    assert "Timed out when trying to connect" in str(e)
 
     socket_inst_mock.connect.assert_called_once()
     socket_inst_mock.close.assert_called_once()
