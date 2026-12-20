@@ -69,9 +69,10 @@ def test_cmd_throw(openocd_process, tcl_error_code, process_exit_code):
         "throw " + str(tcl_error_code) + "{some error message}",
     ]
     res = _run_openocd_cmd(cmd)
-    assert res.returncode != 0
+    assert res.returncode == process_exit_code
     assert res.stdout == "some error message\n"
-    assert res.stderr == "error: The command has failed (return code: 77).\n"
+    err_msg = f"error: The command has failed (return code: {tcl_error_code}).\n"
+    assert res.stderr == err_msg
 
 
 def test_cmd_timeout(openocd_process):
