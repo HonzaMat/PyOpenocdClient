@@ -54,7 +54,7 @@ class _PyOpenocdBaseClient:
         self._socket: Optional[socket.socket] = None
         self._default_recv_timeout: float = self.DEFAULT_RECV_TIMEOUT
 
-    def connect(self, timeout=5.0) -> None:
+    def connect(self, timeout: float = 5.0) -> None:
         if self.is_connected():
             raise OcdConnectionError("Already connected")
 
