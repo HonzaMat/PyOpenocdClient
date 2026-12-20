@@ -58,7 +58,7 @@ def parse_args() -> argparse.Namespace:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.color = False
+    parser.color = False  # type: ignore[attr-defined]
 
     parser.add_argument(
         "--host",
@@ -101,7 +101,9 @@ def main() -> int:
             print(result.out)
 
             if result.retcode != 0:
-                eprint(f"The Tcl command has failed (Tcl return code: {result.retcode}).")
+                eprint(
+                    f"The Tcl command has failed (Tcl return code: {result.retcode})."
+                )
             return retcode_to_exit_code(result.retcode)
 
     except OcdConnectionError as e:
@@ -113,7 +115,9 @@ def main() -> int:
         return _EXIT_CODE_INVALID_RESPONSE
 
     except OcdCommandTimeoutError as e:
-        eprint(f"Timeout: The Tcl command did not complete within {e.timeout:.1f} seconds.")
+        eprint(
+            f"Timeout: The Tcl command did not complete within {e.timeout:.1f} seconds."
+        )
         return _EXIT_CODE_COMMAND_TIMEOUT
 
 

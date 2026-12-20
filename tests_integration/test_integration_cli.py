@@ -71,7 +71,9 @@ def test_cmd_throw(openocd_process, tcl_error_code, process_exit_code):
     res = _run_openocd_cmd(cmd)
     assert res.returncode == process_exit_code
     assert res.stdout == "some error message\n"
-    err_msg = f"error: The Tcl command has failed (Tcl return code: {tcl_error_code}).\n"
+    err_msg = (
+        f"error: The Tcl command has failed (Tcl return code: {tcl_error_code}).\n"
+    )
     assert res.stderr == err_msg
 
 
