@@ -9,8 +9,12 @@ Unreleased
 
 * openocd_cmd: When using a Tcl command error code as the exit code
   of ``openocd_cmd`` utility, squeeze it to a safe, well-defined range 1..90. (`#67`_)
+* Fix: Ensure all bytes of a command are always sent. (`#68`_)
+* Fix: Close socket when connect() is unsuccessful. (`#68`_)
+* Add new parameter `timeout` to connect() method. (`#68`_)
 
 .. _#67: https://github.com/HonzaMat/PyOpenocdClient/pull/67
+.. _#68: https://github.com/HonzaMat/PyOpenocdClient/pull/68
 
 Release 0.2.0 (Sep 28, 2026)
 ----------------------------
