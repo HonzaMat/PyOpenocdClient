@@ -15,6 +15,27 @@ _EXIT_CODE_CONNECTION_ERROR = 91
 _EXIT_CODE_INVALID_RESPONSE = 92
 _EXIT_CODE_COMMAND_TIMEOUT = 93
 
+# Squeeze all error codes into the below range.
+# The reason is to:
+# - Avoid collision with the codes above that have a different meaning.
+# - Prevent code 256 (or its multiples) from being re-interpreted as 0 by OSes
+#   that only take the low 8 bits of the exit code.
+_EXIT_CODE_COMMAND_ERROR_MIN = 1
+_EXIT_CODE_COMMAND_ERROR_MAX = 90
+
+
+def retcode_to_exit_code(retcode: int) -> int:
+    if retcode == 0:
+        return 0
+
+    if retcode < _EXIT_CODE_COMMAND_ERROR_MIN:
+        return _EXIT_CODE_COMMAND_ERROR_MIN
+
+    if retcode > _EXIT_CODE_COMMAND_ERROR_MAX:
+        return _EXIT_CODE_COMMAND_ERROR_MAX
+
+    return retcode
+
 
 def eprint(s: str) -> None:
     print("error: " + s, file=sys.stderr)
@@ -37,7 +58,9 @@ def parse_args() -> argparse.Namespace:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.color = False
+
+    # Use setattr to not trigger mypy errors.
+    setattr(parser, "color", False)
 
     parser.add_argument(
         "--host",
@@ -80,8 +103,10 @@ def main() -> int:
             print(result.out)
 
             if result.retcode != 0:
-                eprint(f"The command has failed (return code: {result.retcode}).")
-            return result.retcode
+                eprint(
+                    f"The Tcl command has failed (Tcl return code: {result.retcode})."
+                )
+            return retcode_to_exit_code(result.retcode)
 
     except OcdConnectionError as e:
         eprint(str(e))
@@ -92,7 +117,9 @@ def main() -> int:
         return _EXIT_CODE_INVALID_RESPONSE
 
     except OcdCommandTimeoutError as e:
-        eprint(f"Timeout: The command did not complete within {e.timeout:.1f} seconds.")
+        eprint(
+            f"Timeout: The Tcl command did not complete within {e.timeout:.1f} seconds."
+        )
         return _EXIT_CODE_COMMAND_TIMEOUT
 
 

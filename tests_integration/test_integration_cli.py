@@ -4,6 +4,8 @@
 import subprocess
 import sys
 
+import pytest
+
 
 def _run_openocd_cmd(args):
     safety_timeout = 10.0
@@ -55,14 +57,24 @@ def test_cmd_nonexistent(openocd_process):
     res = _run_openocd_cmd(["openocd_cmd", "nonexistent_cmd"])
     assert res.returncode != 0
     assert "invalid command" in res.stdout
-    assert "The command has failed" in res.stderr
+    assert "The Tcl command has failed" in res.stderr
 
 
-def test_cmd_throw(openocd_process):
-    res = _run_openocd_cmd(["openocd_cmd", "throw 77 {some error message}"])
-    assert res.returncode != 0
+@pytest.mark.parametrize(
+    "tcl_error_code, process_exit_code", [(77, 77), (1234, 90), (-20, 1)]
+)
+def test_cmd_throw(openocd_process, tcl_error_code, process_exit_code):
+    cmd = [
+        "openocd_cmd",
+        "throw " + str(tcl_error_code) + " {some error message}",
+    ]
+    res = _run_openocd_cmd(cmd)
+    assert res.returncode == process_exit_code
     assert res.stdout == "some error message\n"
-    assert res.stderr == "error: The command has failed (return code: 77).\n"
+    err_msg = (
+        f"error: The Tcl command has failed (Tcl return code: {tcl_error_code}).\n"
+    )
+    assert res.stderr == err_msg
 
 
 def test_cmd_timeout(openocd_process):
@@ -70,7 +82,7 @@ def test_cmd_timeout(openocd_process):
     assert res.returncode == 93
     assert res.stdout == ""
     assert res.stderr == (
-        "error: Timeout: The command did not complete within 1.5 seconds.\n"
+        "error: Timeout: The Tcl command did not complete within 1.5 seconds.\n"
     )
 
 

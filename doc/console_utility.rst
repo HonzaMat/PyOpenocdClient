@@ -52,19 +52,25 @@ If the Tcl command is executed successfully, the ``openocd_cmd`` utility exits w
 If an error occurs, the utility exits with a non-zero code, as shown in the
 table below.
 
-+-----------------------------------------+-----------------------------------------------------------+
-| Situation                               | Exit code of ``openocd_cmd``                              |
-+=========================================+===========================================================+
-| Tcl command was executed and succeeded. | 0                                                         |
-+-----------------------------------------+-----------------------------------------------------------+
-| Tcl command was executed and failed.    | Non-zero exit code, equal to the Tcl command return code. |
-+-----------------------------------------+-----------------------------------------------------------+
-| Connection failure                      | 91                                                        |
-+-----------------------------------------+-----------------------------------------------------------+
-| Invalid response from OpenOCD           | 92                                                        |
-+-----------------------------------------+-----------------------------------------------------------+
-| Command timeout                         | 93                                                        |
-+-----------------------------------------+-----------------------------------------------------------+
++-----------------------------------------+----------------------------------------+
+| Situation                               | Exit code of ``openocd_cmd``           |
++=========================================+========================================+
+| Tcl command was executed and succeeded. | 0                                      |
++-----------------------------------------+----------------------------------------+
+| Tcl command was executed and failed.    | Exit code in range 1..90               |
++-----------------------------------------+----------------------------------------+
+| Connection failure                      | 91                                     |
++-----------------------------------------+----------------------------------------+
+| Invalid response from OpenOCD           | 92                                     |
++-----------------------------------------+----------------------------------------+
+| Command timeout                         | 93                                     |
++-----------------------------------------+----------------------------------------+
+
+.. versionchanged:: 0.3.0
+
+   The return code for failed Tcl commands is retained (and propagated as the exit code)
+   if it is in the range 1..90. Tcl return codes outside of that range are replaced
+   by a different exit code that fits into the range.
 
 
 Output of openocd_cmd
