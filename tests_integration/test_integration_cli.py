@@ -66,7 +66,7 @@ def test_cmd_nonexistent(openocd_process):
 def test_cmd_throw(openocd_process, tcl_error_code, process_exit_code):
     cmd = [
         "openocd_cmd",
-        "throw " + str(tcl_error_code) + "{some error message}",
+        "throw " + str(tcl_error_code) + " {some error message}",
     ]
     res = _run_openocd_cmd(cmd)
     assert res.returncode == process_exit_code
