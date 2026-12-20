@@ -58,7 +58,7 @@ def parse_args() -> argparse.Namespace:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.color = False  # type: ignore[attr-defined]
+    parser.color = False  # type: ignore
 
     parser.add_argument(
         "--host",
