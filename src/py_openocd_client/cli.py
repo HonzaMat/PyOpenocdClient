@@ -58,7 +58,9 @@ def parse_args() -> argparse.Namespace:
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.color = False  # type: ignore
+
+    # Use setattr to not trigger mypy errors.
+    setattr(parser, "color", False)
 
     parser.add_argument(
         "--host",
