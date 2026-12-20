@@ -119,7 +119,7 @@ def test_command_failure(monkeypatch, capsys, tcl_retcode, expected_exit_code):
         expected_exit_code=expected_exit_code,
         expected_stdout="Command failed blah blah\n",
         expected_stderr=(
-            f"error: The command has failed (return code: {expected_exit_code}).\n"
+            f"error: The Tcl command has failed (Tcl return code: {tcl_retcode}).\n"
         ),
     )
 
@@ -153,7 +153,7 @@ def test_command_timeout(monkeypatch, capsys):
         expected_exit_code=_EXIT_CODE_COMMAND_TIMEOUT,
         expected_stdout="",
         expected_stderr=(
-            "error: Timeout: The command did not complete within 5.0 seconds.\n"
+            "error: Timeout: The Tcl command did not complete within 5.0 seconds.\n"
         ),
     )
 
