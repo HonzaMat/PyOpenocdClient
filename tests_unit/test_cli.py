@@ -3,12 +3,14 @@
 
 from unittest.mock import MagicMock
 
-import py_openocd_client.cli as cli
+import pytest
+
 from py_openocd_client import (
     OcdCommandResult,
     OcdCommandTimeoutError,
     OcdConnectionError,
     OcdInvalidResponseError,
+    cli,
 )
 
 _EXIT_CODE_CONNECTION_ERROR = 91
@@ -99,17 +101,22 @@ def test_command_success_non_default_args(monkeypatch, capsys):
     )
 
 
-def test_command_failure(monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "tcl_retcode, expected_exit_code", [(4, 4), (77, 77), (-2, 1), (256, 90)]
+)
+def test_command_failure(monkeypatch, capsys, tcl_retcode, expected_exit_code):
     _execute_one_cli_unit_test(
         monkeypatch,
         capsys,
         ["openocd_cmd", "command_which_fails"],
-        OcdCommandResult(4, "command_which_fails", "...", "Command failed blah blah"),
+        OcdCommandResult(
+            tcl_retcode, "command_which_fails", "...", "Command failed blah blah"
+        ),
         expected_host="127.0.0.1",
         expected_port=6666,
         expected_timeout=5.0,
         expected_command="command_which_fails",
-        expected_exit_code=4,
+        expected_exit_code=expected_exit_code,
         expected_stdout="Command failed blah blah\n",
         expected_stderr="error: The command has failed (return code: 4).\n",
     )
