@@ -4,6 +4,8 @@
 import subprocess
 import sys
 
+import pytest
+
 
 def _run_openocd_cmd(args):
     safety_timeout = 10.0
@@ -58,8 +60,15 @@ def test_cmd_nonexistent(openocd_process):
     assert "The command has failed" in res.stderr
 
 
-def test_cmd_throw(openocd_process):
-    res = _run_openocd_cmd(["openocd_cmd", "throw 77 {some error message}"])
+@pytest.mark.parametrize(
+    "tcl_error_code, process_exit_code", [(77, 77), (1234, 90), (-20, 1)]
+)
+def test_cmd_throw(openocd_process, tcl_error_code, process_exit_code):
+    cmd = [
+        "openocd_cmd",
+        "throw " + str(tcl_error_code) + "{some error message}",
+    ]
+    res = _run_openocd_cmd(cmd)
     assert res.returncode != 0
     assert res.stdout == "some error message\n"
     assert res.stderr == "error: The command has failed (return code: 77).\n"
