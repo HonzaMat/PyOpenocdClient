@@ -68,8 +68,8 @@ def test_connect_error(socket_inst_mock):
     assert "Could not connect to OpenOCD" in str(e)
 
     socket_inst_mock.connect.assert_called_once()
+    socket_inst_mock.close.assert_called_once()
     socket_inst_mock.setsockopt.assert_not_called()
-    socket_inst_mock.close.assert_not_called()
     assert not ocd_base.is_connected()
 
 
