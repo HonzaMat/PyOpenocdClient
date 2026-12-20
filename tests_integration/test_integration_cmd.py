@@ -169,7 +169,7 @@ def test_timeout_exceeded(openocd_process):
             ocd.cmd("sleep 2000", timeout=1.0)
 
         expected_raw_cmd = (
-            "set CMD_RETCODE [ catch { sleep 2000 } CMD_OUTPUT ] ; "
+            "set CMD_RETCODE [ catch \"sleep 2000\" CMD_OUTPUT ] ; "
             'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
         )
         assert e.value.raw_cmd == expected_raw_cmd
