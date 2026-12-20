@@ -54,13 +54,22 @@ class _PyOpenocdBaseClient:
         self._socket: Optional[socket.socket] = None
         self._default_recv_timeout: float = self.DEFAULT_RECV_TIMEOUT
 
-    def connect(self) -> None:
+    def connect(self, timeout=5.0) -> None:
         if self.is_connected():
             raise OcdConnectionError("Already connected")
 
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
+            s.settimeout(timeout)
             s.connect((self._host, self._port))
+            s.settimeout(None)
+        except socket.timeout as e:
+            with suppress(OSError):
+                s.close()
+            raise OcdConnectionError(
+                "Timed out when trying to connect to OpenOCD "
+                f"at {self._host}, port {self._port} (exceeded {timeout::.1f} sec)"
+            ) from e
         except OSError as e:
             with suppress(OSError):
                 s.close()
@@ -166,6 +175,8 @@ class _PyOpenocdBaseClient:
             timeout if timeout is not None else self._default_recv_timeout
         )
 
+        # FIXME: The receive timeout is imprecise - it is always rounded up
+        # to the nearest whole second (due to RECV_POLL_TIMEOUT).
         try:
             self._socket.settimeout(self.RECV_POLL_TIMEOUT)
         except OSError as e:

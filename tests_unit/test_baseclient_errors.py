@@ -73,6 +73,21 @@ def test_connect_error(socket_inst_mock):
     assert not ocd_base.is_connected()
 
 
+def test_connect_timeout(socket_inst_mock):
+    socket_inst_mock.connect.side_effect = [socket.timeout("timed out")]
+
+    ocd_base = _PyOpenocdBaseClient("localhost", 6666)
+
+    with pytest.raises(OcdConnectionError) as e:
+        ocd_base.connect()
+    assert "Timed out when tying to connect" in str(e)
+
+    socket_inst_mock.connect.assert_called_once()
+    socket_inst_mock.close.assert_called_once()
+    socket_inst_mock.setsockopt.assert_not_called()
+    assert not ocd_base.is_connected()
+
+
 def test_set_tcp_nodelay_error(socket_inst_mock):
     socket_inst_mock.setsockopt.side_effect = [OSError("some error")]
 
