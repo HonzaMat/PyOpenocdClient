@@ -4,6 +4,7 @@
 import select
 import socket
 import time
+from contextlib import suppress
 from typing import Optional
 
 from .errors import OcdCommandTimeoutError, OcdConnectionError
@@ -61,6 +62,8 @@ class _PyOpenocdBaseClient:
         try:
             s.connect((self._host, self._port))
         except OSError as e:
+            with suppress(OSError):
+                s.close()
             raise OcdConnectionError(
                 f"Could not connect to OpenOCD at {self._host}, port {self._port}"
             ) from e
@@ -71,7 +74,6 @@ class _PyOpenocdBaseClient:
         try:
             s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
         except OSError as e:
-            # Good manners: Try close the socket but don't care if that fails.
             self._close_socket()
             raise OcdConnectionError("Could not set TCP_NODELAY for the socket") from e
 
@@ -149,7 +151,7 @@ class _PyOpenocdBaseClient:
             ) from e
 
         try:
-            self._socket.send(data)
+            self._socket.sendall(data)
         except OSError as e:
             raise OcdConnectionError(
                 "Could not send a command to OpenOCD, socket error occurred"
@@ -249,14 +251,10 @@ class _PyOpenocdBaseClient:
         if disconnect_nicely:
             # shutdown() causes "nice" TCP disconnection via TCP FIN flags
             # as opposed to TCP RST.
-            try:
+            with suppress(OSError):
                 self._socket.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
 
-        try:
+        with suppress(OSError):
             self._socket.close()
-        except OSError:
-            pass
 
         self._socket = None
