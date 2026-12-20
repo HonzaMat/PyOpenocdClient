@@ -58,6 +58,12 @@ table below.
 | Tcl command was executed and succeeded. | 0                                                         |
 +-----------------------------------------+-----------------------------------------------------------+
 | Tcl command was executed and failed.    | Non-zero exit code, equal to the Tcl command return code. |
+|                                         |                                                           |
+|                                         | .. versionchanged:: 0.3.0                                 |
+|                                         |                                                           |
+|                                         |    The exit code for failed Tcl commands is guaranteed    |
+|                                         |    to be in range 1..90. Any other return codes           |
+|                                         |    are replaced by a value within that range.             |
 +-----------------------------------------+-----------------------------------------------------------+
 | Connection failure                      | 91                                                        |
 +-----------------------------------------+-----------------------------------------------------------+
