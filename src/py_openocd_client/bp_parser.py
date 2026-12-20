@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 import re
-from typing import Optional
 
 from .errors import _OcdParsingError
 from .types import BpInfo, BpType
@@ -41,7 +40,7 @@ class _BpParser:
         )
 
     @staticmethod
-    def _parse_bp_entry_sw(line: str) -> Optional[BpInfo]:
+    def _parse_bp_entry_sw(line: str) -> BpInfo | None:
         # New format:
         # Software breakpoint(IVA): addr=0x00001000, len=0x8, orig_instr=0x00
 
@@ -77,7 +76,7 @@ class _BpParser:
         )
 
     @staticmethod
-    def _parse_bp_entry_hw(line: str) -> Optional[BpInfo]:
+    def _parse_bp_entry_hw(line: str) -> BpInfo | None:
         # New format:
         # Hardware breakpoint(IVA): addr=0x00001010, len=0x4, num=0
 
@@ -109,7 +108,7 @@ class _BpParser:
         )
 
     @staticmethod
-    def _parse_bp_entry_context(line: str) -> Optional[BpInfo]:
+    def _parse_bp_entry_context(line: str) -> BpInfo | None:
         # FIXME: Context breakpoints are currently unsupported.
         if "Context" in line:
             raise NotImplementedError(
@@ -121,7 +120,7 @@ class _BpParser:
         return None
 
     @staticmethod
-    def _parse_bp_entry_hybrid(line: str) -> Optional[BpInfo]:
+    def _parse_bp_entry_hybrid(line: str) -> BpInfo | None:
         # FIXME: Hybrid breakpoints are currently unsupported.
         if "Hybrid" in line:
             raise NotImplementedError(

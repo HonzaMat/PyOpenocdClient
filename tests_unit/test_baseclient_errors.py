@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jan Matyas <info@janmatyas.net>
 # SPDX-License-Identifier: MIT
 
-import socket
-from typing import List
 from unittest import mock
 
 import pytest
@@ -74,7 +72,7 @@ def test_connect_error(socket_inst_mock):
 
 
 def test_connect_timeout(socket_inst_mock):
-    socket_inst_mock.connect.side_effect = [socket.timeout("timed out")]
+    socket_inst_mock.connect.side_effect = [TimeoutError("timed out")]
 
     ocd_base = _PyOpenocdBaseClient("localhost", 6666)
 
@@ -304,7 +302,7 @@ def test_raw_cmd_extra_bytes_after_delimiter(socket_inst_mock):
     assert not ocd_base.is_connected()
 
 
-def _prepare_big_response(size: int) -> List[bytes]:
+def _prepare_big_response(size: int) -> list[bytes]:
     assert size > 0
     resp = b"a" * (size - 1) + _COMMAND_DELIMITER
     # split to chunks of 1 kB maximum
@@ -358,7 +356,7 @@ def test_raw_cmd_timeout(socket_inst_mock, use_global_timeout):
         # before each recv() call.
         time_mock.side_effect = [10, 11, 12, 13, 14, 15]
 
-        chunks_to_receive = [b"abc", b"def", socket.timeout(), b"ghi"]
+        chunks_to_receive = [b"abc", b"def", TimeoutError(), b"ghi"]
         socket_inst_mock.recv.side_effect = chunks_to_receive
 
         with pytest.raises(OcdCommandTimeoutError) as e:

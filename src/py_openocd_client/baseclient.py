@@ -5,7 +5,6 @@ import select
 import socket
 import time
 from contextlib import suppress
-from typing import Optional
 
 from .errors import OcdCommandTimeoutError, OcdConnectionError
 
@@ -51,7 +50,7 @@ class _PyOpenocdBaseClient:
 
         self._host: str = host
         self._port: int = port
-        self._socket: Optional[socket.socket] = None
+        self._socket: socket.socket | None = None
         self._default_recv_timeout: float = self.DEFAULT_RECV_TIMEOUT
 
     def connect(self, timeout: float = 5.0) -> None:
@@ -63,7 +62,7 @@ class _PyOpenocdBaseClient:
             s.settimeout(timeout)
             s.connect((self._host, self._port))
             s.settimeout(None)
-        except socket.timeout as e:
+        except TimeoutError as e:
             with suppress(OSError):
                 s.close()
             raise OcdConnectionError(
@@ -166,7 +165,7 @@ class _PyOpenocdBaseClient:
                 "Could not send a command to OpenOCD, socket error occurred"
             ) from e
 
-    def _do_recv_response(self, raw_cmd: str, timeout: Optional[float] = None) -> str:
+    def _do_recv_response(self, raw_cmd: str, timeout: float | None = None) -> str:
         assert self.is_connected()
         assert self._socket is not None
 
@@ -189,7 +188,7 @@ class _PyOpenocdBaseClient:
         while time.time() < (time_start + effective_timeout):
             try:
                 d = self._socket.recv(self.RECV_BLOCK_SIZE)
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError as e:
                 raise OcdConnectionError(
@@ -226,7 +225,7 @@ class _PyOpenocdBaseClient:
         )
         raise OcdCommandTimeoutError(msg, raw_cmd, effective_timeout)
 
-    def raw_cmd(self, raw_cmd: str, timeout: Optional[float] = None) -> str:
+    def raw_cmd(self, raw_cmd: str, timeout: float | None = None) -> str:
         if (timeout is not None) and (timeout <= 0):
             raise ValueError(
                 "Timeout must be positive float number "

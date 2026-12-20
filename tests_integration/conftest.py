@@ -26,7 +26,7 @@ def _is_tcp_port_open(port):
         s.settimeout(0.1)
         try:
             s.connect(("127.0.0.1", port))
-        except socket.error:
+        except OSError:
             return False
         else:
             return True
