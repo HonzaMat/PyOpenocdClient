@@ -37,6 +37,12 @@ def test_string_concat_multiline(openocd_process):
         assert result.out == " abc\n  abc\n  abc\n "
 
 
+def test_command_with_special_chars(openocd_process):
+    with PyOpenocdClient() as ocd:
+        result = ocd.cmd('string length "\n\r\t{} \\\"\'\\[]\\$var\\\\"')
+        assert result.out == "15"
+
+
 def test_echo(openocd_process):
     with PyOpenocdClient() as ocd:
         result = ocd.cmd("echo {some text}")
