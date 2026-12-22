@@ -9,10 +9,11 @@ _TCL_ESCAPE_TABLE = str.maketrans(
         "\t": "\\t",
         "\n": "\\n",
         "\r": "\\r",
-        "\"": "\\\"",
+        '"': '\\"',
         "\\": "\\\\",
     }
 )
+
 
 def tcl_escape_str(s: str) -> str:
     """

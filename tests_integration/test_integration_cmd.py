@@ -39,7 +39,7 @@ def test_string_concat_multiline(openocd_process):
 
 def test_command_with_special_chars(openocd_process):
     with PyOpenocdClient() as ocd:
-        result = ocd.cmd('string length "\n\r\t{} \\\"\'\\[]\\$var\\\\"')
+        result = ocd.cmd('string length "\n\r\t{} \\"\'\\[]\\$var\\\\"')
         assert result.out == "15"
 
 
@@ -175,7 +175,7 @@ def test_timeout_exceeded(openocd_process):
             ocd.cmd("sleep 2000", timeout=1.0)
 
         expected_raw_cmd = (
-            "set CMD_RETCODE [ catch \"sleep 2000\" CMD_OUTPUT ] ; "
+            'set CMD_RETCODE [ catch "sleep 2000" CMD_OUTPUT ] ; '
             'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
         )
         assert e.value.raw_cmd == expected_raw_cmd
