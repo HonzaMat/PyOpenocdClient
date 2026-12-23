@@ -46,7 +46,7 @@ def _run_mypy(session, targets):
         session.run("python3", "-m", "mypy", "--strict", str(t))
 
 
-@nox.session
+@nox.session(python=["3.14"])
 def code_quality(session):
     session.install("-r", "requirements_code_quality.txt")
 
