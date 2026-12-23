@@ -96,7 +96,10 @@ def test_command_success_non_default_args(monkeypatch, capsys):
             "my_command",
         ],
         OcdCommandResult(
-            cmd="my_command", raw_cmd="...", retcode=0, out="Dummy command output",
+            cmd="my_command",
+            raw_cmd="...",
+            retcode=0,
+            out="Dummy command output",
         ),
         expected_host="some_hostname",
         expected_port=12345,
