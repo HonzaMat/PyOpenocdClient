@@ -97,17 +97,17 @@ def test_is_halted_is_running(ocd):
 def test_get_reg(ocd):
     ocd.cmd.return_value = _prepare_command_result("0x1234")
     assert ocd.get_reg("pc") == 0x1234
-    ocd.cmd.assert_called_once_with("dict get [ get_reg pc ] pc")
+    ocd.cmd.assert_called_once_with("dict get [get_reg [list pc]] pc")
     ocd.cmd.reset_mock()
 
     ocd.cmd.return_value = _prepare_command_result("0xaaaa")
     assert ocd.get_reg("sp", force=True) == 0xAAAA
-    ocd.cmd.assert_called_once_with("dict get [ get_reg -force sp ] sp")
+    ocd.cmd.assert_called_once_with("dict get [get_reg -force [list sp]] sp")
     ocd.cmd.reset_mock()
 
     ocd.cmd.return_value = _prepare_command_result("0x1122334455667788")
     assert ocd.get_reg("large_reg") == 0x1122334455667788
-    ocd.cmd.assert_called_once_with("dict get [ get_reg large_reg ] large_reg")
+    ocd.cmd.assert_called_once_with("dict get [get_reg [list large_reg]] large_reg")
 
 
 def test_get_reg_error(ocd):
@@ -387,8 +387,28 @@ def test_remove_all_wp(ocd):
 
 
 def test_echo(ocd):
-    ocd.echo("Some text to print")
-    ocd.cmd.assert_called_once_with("echo {Some text to print}")
+    ocd.echo("")
+    ocd.cmd.assert_called_once_with('echo ""')
+    ocd.cmd.reset_mock()
+
+    ocd.echo("Hello")
+    ocd.cmd.assert_called_once_with("echo Hello")
+    ocd.cmd.reset_mock()
+
+    ocd.echo("Two words")
+    ocd.cmd.assert_called_once_with('echo "Two words"')
+    ocd.cmd.reset_mock()
+
+    ocd.echo('Multiple special chars: {[$"')
+    ocd.cmd.assert_called_once_with('echo "Multiple special chars: \\{\\[\\$\\""')
+    ocd.cmd.reset_mock()
+
+    ocd.echo("]")
+    ocd.cmd.assert_called_once_with('echo "]"')
+    ocd.cmd.reset_mock()
+
+    ocd.echo(";")
+    ocd.cmd.assert_called_once_with('echo ";"')
 
 
 def test_version(ocd):
@@ -410,7 +430,10 @@ def test_version_tuple_2(ocd):
 
 
 def test_version_tuple_3(ocd):
-    version_str = "xPack Open On-Chip Debugger 0.12.0+dev-01557-gdd1758272-dirty (2024-04-02-07:27)"  # noqa: E501
+    version_str = (
+        "xPack Open On-Chip Debugger "
+        "0.12.0+dev-01557-gdd1758272-dirty (2024-04-02-07:27)"
+    )
     ocd.cmd.return_value = _prepare_command_result(version_str)
     assert ocd.version_tuple() == (0, 12, 0)
 

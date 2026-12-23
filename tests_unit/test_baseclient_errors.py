@@ -165,6 +165,19 @@ def test_raw_cmd_timeout_wrong_value():
         ocd_base.raw_cmd("cmd2", timeout=0)
 
 
+def test_raw_cmd_illegal_chars():
+    ocd_base = _PyOpenocdBaseClient("localhost", 6666)
+    ocd_base.connect()
+
+    msg = "Illegal null character \\(ASCII code 0\\) found"
+    with pytest.raises(ValueError, match=msg):
+        ocd_base.raw_cmd("\x00")
+
+    msg = "Illegal command delimiter character \\(ASCII code 26\\) found"
+    with pytest.raises(ValueError, match=msg):
+        ocd_base.raw_cmd("\x1a")
+
+
 def test_raw_cmd_not_connected():
     ocd_base = _PyOpenocdBaseClient("localhost", 6666)
 

@@ -37,6 +37,30 @@ def test_string_concat_multiline(openocd_process):
         assert result.out == " abc\n  abc\n  abc\n "
 
 
+def test_commands_with_special_chars(openocd_process):
+    with PyOpenocdClient() as ocd:
+        ocd.cmd('set S "\n\r\t{}{ \\"\'\\[]\\$var\\\\"')
+
+        assert ocd.cmd("string length $S").out == "16"
+
+        assert ocd.cmd('expr {[string index $S 0] eq "\\n"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 1] eq "\\r"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 2] eq "\\t"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 3] eq "\\{"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 4] eq "\\}"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 5] eq "\\{"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 6] eq " "}').out == "1"
+        assert ocd.cmd('expr {[string index $S 7] eq "\\""}').out == "1"
+        assert ocd.cmd('expr {[string index $S 8] eq "\'"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 9] eq "\\["}').out == "1"
+        assert ocd.cmd('expr {[string index $S 10] eq "]"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 11] eq "\\$"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 12] eq "v"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 13] eq "a"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 14] eq "r"}').out == "1"
+        assert ocd.cmd('expr {[string index $S 15] eq "\\\\"}').out == "1"
+
+
 def test_echo(openocd_process):
     with PyOpenocdClient() as ocd:
         result = ocd.cmd("echo {some text}")
@@ -69,6 +93,15 @@ def test_echo_with_capture_multiline(openocd_process):
 
         # "echo" appends \n at the end
         assert result.out == " \nabc \n d ef \n  ghi  \n \n"
+
+
+def test_echo_with_capture_special_chars(openocd_process):
+    with PyOpenocdClient() as ocd:
+        result = ocd.cmd('echo "Special chars: {\\[\\$\\]]""', capture=True)
+        assert result.retcode == 0
+
+        # "echo" appends \n at the end
+        assert result.out == 'Special chars: {[$]]"\n'
 
 
 def test_failed_cmd(openocd_process):
@@ -169,7 +202,7 @@ def test_timeout_exceeded(openocd_process):
             ocd.cmd("sleep 2000", timeout=1.0)
 
         expected_raw_cmd = (
-            "set CMD_RETCODE [ catch { sleep 2000 } CMD_OUTPUT ] ; "
+            'set CMD_RETCODE [ catch "sleep 2000" CMD_OUTPUT ] ; '
             'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
         )
         assert e.value.raw_cmd == expected_raw_cmd

@@ -12,9 +12,14 @@ Unreleased
 * Fix: Ensure all bytes of a command are always sent. (`#68`_)
 * Fix: Close socket when connect() is unsuccessful. (`#68`_)
 * Add new parameter `timeout` to connect() method. (`#68`_)
+* Fix: When composing Tcl command (e.g. via ``catch`` or ``capture``), escape the nested command. (`#71`_)
+* Fix: Escape user-provided string values before they are used as Tcl command parameters. (`#71`_)
+* Fix: Disallow special characters ``\x00`` (null) and ``\x1a`` (command delimiter) in user-provided commands. (`#71`_)
+* Fix: Correct handling of potential spaces in register names passed to ``get_reg()``. (`#71`_)
 
 .. _#67: https://github.com/HonzaMat/PyOpenocdClient/pull/67
 .. _#68: https://github.com/HonzaMat/PyOpenocdClient/pull/68
+.. _#71: https://github.com/HonzaMat/PyOpenocdClient/pull/71
 
 Release 0.2.0 (Sep 28, 2026)
 ----------------------------

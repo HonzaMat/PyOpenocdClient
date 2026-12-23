@@ -15,6 +15,7 @@ from .errors import (
     _OcdParsingError,
 )
 from .types import BpInfo, OcdCommandResult, WpInfo, WpType
+from .utils import tcl_escape_str as esc
 from .wp_parser import _WpParser
 
 
@@ -214,15 +215,15 @@ class PyOpenocdClient:
 
         """
         if capture:
-            raw_cmd = "capture { " + cmd + " }"
+            raw_cmd = "capture " + esc(cmd)
         else:
             raw_cmd = cmd
 
-        raw_cmd = "set CMD_RETCODE [ catch { " + raw_cmd + " } CMD_OUTPUT ] ; "
+        raw_cmd = "set CMD_RETCODE [ catch " + esc(raw_cmd) + " CMD_OUTPUT ] ; "
 
         # Older OpenOCD versions - prior to 93f16eed4(*) - incorrectly trimmed trailing
         # whitespace from the string passed to the return command. Work around this bug
-        # by wrapping the string by non-whitespace characters.
+        # by wrapping the string by non-whitespace characters '<' and '>'.
         # (*): https://review.openocd.org/c/openocd/+/9084
         raw_cmd += 'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
 
@@ -352,8 +353,17 @@ class PyOpenocdClient:
         If ``force`` is set to true, the value of the register is read directly
         from the target, as opposed to reading it from OpenOCD's internal cache.
         """
+
         force_arg = "-force " if force else ""
-        cmd = f"dict get [ get_reg {force_arg}{reg_name} ] {reg_name}"
+
+        # The command "get_reg" accepts a list of register names.
+        # Use [list register_name] as a safe way how to construct a single-element
+        # list from any string, even should there be whitespace.
+        #
+        # The command "get_reg" produces a dictionary of register name & value pairs.
+        # Use "dict get" to just get the value and drop the name.
+
+        cmd = f"dict get [get_reg {force_arg}[list {esc(reg_name)}]] {esc(reg_name)}"
 
         result = self.cmd(cmd)
         reg_value = result.out.strip()
@@ -379,7 +389,7 @@ class PyOpenocdClient:
         immediately (as opposed to keeping it in the OpenOCD's internal cache).
         """
         force_arg = "-force " if force else ""
-        cmd = f"set_reg {force_arg}{{ {reg_name} {hex(reg_value)} }}"
+        cmd = f"set_reg {force_arg}{{ {esc(reg_name)} {hex(reg_value)} }}"
         self.cmd(cmd)
 
     @staticmethod
@@ -613,7 +623,7 @@ class PyOpenocdClient:
         This is useful if the user wishses to print extra text to the OpenOCD log,
         for example to aid with subsequent log analysis.
         """
-        self.cmd("echo {" + msg + "}")
+        self.cmd("echo " + esc(msg))
 
     def version(self) -> str:
         """
@@ -672,7 +682,7 @@ class PyOpenocdClient:
         This method is useful when there is more than one target
         in the debug session.
         """
-        self.cmd("targets " + target_name)
+        self.cmd("targets " + esc(target_name))
 
     def set_poll(self, enable_polling: bool) -> None:
         """

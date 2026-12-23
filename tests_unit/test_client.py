@@ -104,7 +104,7 @@ def test_cmd(baseclient_inst_mock):
     cmd = "some_cmd arg"
     expected_raw_cmd = (
         "set CMD_RETCODE [ "
-        "catch { some_cmd arg } "
+        'catch "some_cmd arg" '
         "CMD_OUTPUT ] ; "
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
@@ -131,11 +131,9 @@ def test_cmd(baseclient_inst_mock):
 def test_cmd_capture_and_timeout(baseclient_inst_mock):
     ocd = PyOpenocdClient()
 
-    cmd = "dummy_cmd"
+    cmd = "dummy_cmd arg1 arg2"
     expected_raw_cmd = (
-        "set CMD_RETCODE [ "
-        "catch { capture { dummy_cmd } } "
-        "CMD_OUTPUT ] ; "
+        'set CMD_RETCODE [ catch "capture \\"dummy_cmd arg1 arg2\\"" CMD_OUTPUT ] ; '
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
     raw_cmd_out = "<0,dummy output>"
@@ -158,7 +156,7 @@ def test_cmd_exception(baseclient_inst_mock):
     cmd = "some_cmd_that_fails arg1 arg2"
     expected_raw_cmd = (
         "set CMD_RETCODE [ "
-        "catch { some_cmd_that_fails arg1 arg2 } "
+        'catch "some_cmd_that_fails arg1 arg2" '
         "CMD_OUTPUT ] ; "
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
@@ -258,7 +256,7 @@ def test_cmd_invalid_responses(baseclient_inst_mock):
 
     expected_raw_cmd = (
         "set CMD_RETCODE [ "
-        "catch { some_cmd } CMD_OUTPUT ] ; "
+        "catch some_cmd CMD_OUTPUT ] ; "
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
     assert e.value.raw_cmd == expected_raw_cmd
@@ -274,7 +272,7 @@ def test_cmd_empty_response(baseclient_inst_mock):
 
     expected_raw_cmd = (
         "set CMD_RETCODE [ "
-        "catch { cmd_with_empty_response } CMD_OUTPUT ] ; "
+        "catch cmd_with_empty_response CMD_OUTPUT ] ; "
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
     assert e.value.raw_cmd == expected_raw_cmd
