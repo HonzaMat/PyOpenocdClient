@@ -16,10 +16,13 @@ Unreleased
 * Fix: Escape user-provided string values before they are used as Tcl command parameters. (`#71`_)
 * Fix: Disallow special characters ``\x00`` (null) and ``\x1a`` (command delimiter) in user-provided commands. (`#71`_)
 * Fix: Correct handling of potential spaces in register names passed to ``get_reg()``. (`#71`_)
+* Change the order of fields in ``OcdCommandResult``. (`#72`_)
+* Don't print ``raw_cmd`` in ``OcdCommandResult.repr()``. (`#72`_)
 
 .. _#67: https://github.com/HonzaMat/PyOpenocdClient/pull/67
 .. _#68: https://github.com/HonzaMat/PyOpenocdClient/pull/68
 .. _#71: https://github.com/HonzaMat/PyOpenocdClient/pull/71
+.. _#72: https://github.com/HonzaMat/PyOpenocdClient/pull/72
 
 Release 0.2.0 (Sep 28, 2026)
 ----------------------------
