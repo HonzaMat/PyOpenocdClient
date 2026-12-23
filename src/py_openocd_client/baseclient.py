@@ -226,6 +226,11 @@ class _PyOpenocdBaseClient:
         raise OcdCommandTimeoutError(msg, raw_cmd, effective_timeout)
 
     def raw_cmd(self, raw_cmd: str, timeout: float | None = None) -> str:
+        self._check_illegal_char(raw_cmd, "\x00", "null")
+        self._check_illegal_char(
+            raw_cmd, self.COMMAND_DELIMITER.decode(), "command_delimiter"
+        )
+
         if (timeout is not None) and (timeout <= 0):
             raise ValueError(
                 "Timeout must be positive float number "
@@ -268,3 +273,17 @@ class _PyOpenocdBaseClient:
             self._socket.close()
 
         self._socket = None
+
+    @staticmethod
+    def _check_illegal_char(cmd: str, c: str, char_name: str) -> None:
+        assert len(c) == 1
+
+        ord_num = ord(c)
+        esc_seq = f'\\\\x{ord_num:02x}'
+
+        if c in cmd:
+            raise ValueError(
+                f"Illegal {char_name} character (ASCII code {ord_num}) found "
+                f"in the command. Please use the Tcl escape sequence \"{esc_seq}\" "
+                "instead. "
+            )

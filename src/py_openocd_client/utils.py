@@ -24,19 +24,25 @@ _TCL_ESCAPE_MAP = {
     "\r": "\\r",
 }
 
-_TCL_SPECIAL_CHARS = _TCL_ESCAPE_MAP.keys()
 _TCL_ESCAPE_TABLE = str.maketrans(_TCL_ESCAPE_MAP)
 
+# ';' is command delimiter
+_TCL_SPECIAL_CHARS = list(_TCL_ESCAPE_MAP.keys()) + [";"]
 
-def contains_whitespace(s: str) -> bool:
+
+def _contains_whitespace(s: str) -> bool:
     return any(char.isspace() for char in s)
 
 
+def _contains_tcl_special_char(s: str) -> bool:
+    return any(char in _TCL_SPECIAL_CHARS for char in s)
+
+
 def needs_tcl_escaping(s: str) -> bool:
-    return contains_whitespace(s) or any(char in _TCL_SPECIAL_CHARS for char in s)
+    return _contains_whitespace(s) or _contains_tcl_special_char(s)
 
 
-def _tcl_double_quoted_word(s: str) -> str:
+def _get_tcl_double_quoted_word(s: str) -> str:
     return '"' + s.translate(_TCL_ESCAPE_TABLE) + '"'
 
 
@@ -56,4 +62,4 @@ def tcl_escape_str(s: str) -> str:
     if s == "":
         return '""'
 
-    return _tcl_double_quoted_word(s) if needs_tcl_escaping(s) else s
+    return _get_tcl_double_quoted_word(s) if needs_tcl_escaping(s) else s

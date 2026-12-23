@@ -131,11 +131,9 @@ def test_cmd(baseclient_inst_mock):
 def test_cmd_capture_and_timeout(baseclient_inst_mock):
     ocd = PyOpenocdClient()
 
-    cmd = "dummy_cmd"
+    cmd = "dummy_cmd arg1 arg2"
     expected_raw_cmd = (
-        "set CMD_RETCODE [ "
-        'catch "capture \\{ dummy_cmd \\}" '
-        "CMD_OUTPUT ] ; "
+        'set CMD_RETCODE [ catch "capture \\"dummy_cmd arg1 arg2\\"" CMD_OUTPUT ] ; '
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
     raw_cmd_out = "<0,dummy output>"

@@ -8,6 +8,7 @@ def test_tcl_escape_str() -> None:
     assert tcl_escape_str("") == '""'
     assert tcl_escape_str("abc") == 'abc'
     assert tcl_escape_str("two words") == '"two words"'
+    assert tcl_escape_str("cmd1;cmd2") == '"cmd1;cmd2"'
     assert tcl_escape_str("\\") == '"\\\\"'
     assert tcl_escape_str("abc\n \t [] $var") == '"abc\\n \\t \\[] \\$var"'
     assert tcl_escape_str('quoted "word"') == '"quoted \\"word\\""'

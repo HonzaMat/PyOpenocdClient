@@ -215,7 +215,7 @@ class PyOpenocdClient:
 
         """
         if capture:
-            raw_cmd = "capture { " + cmd + " }"
+            raw_cmd = "capture " + esc(cmd)
         else:
             raw_cmd = cmd
 
