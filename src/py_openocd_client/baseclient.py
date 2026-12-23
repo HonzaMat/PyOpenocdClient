@@ -226,10 +226,10 @@ class _PyOpenocdBaseClient:
         raise OcdCommandTimeoutError(msg, raw_cmd, effective_timeout)
 
     def raw_cmd(self, raw_cmd: str, timeout: float | None = None) -> str:
-        self._check_illegal_char(raw_cmd, "\x00", "null")
-        self._check_illegal_char(
-            raw_cmd, self.COMMAND_DELIMITER.decode(), "command_delimiter"
-        )
+        null_char = "\x00"
+        cmd_delim_char = self.COMMAND_DELIMITER.decode()
+        self._check_illegal_char(raw_cmd, null_char, "null")
+        self._check_illegal_char(raw_cmd, cmd_delim_char, "command delimiter")
 
         if (timeout is not None) and (timeout <= 0):
             raise ValueError(
