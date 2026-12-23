@@ -256,7 +256,7 @@ def test_cmd_invalid_responses(baseclient_inst_mock):
 
     expected_raw_cmd = (
         "set CMD_RETCODE [ "
-        'catch some_cmd CMD_OUTPUT ] ; '
+        "catch some_cmd CMD_OUTPUT ] ; "
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
     assert e.value.raw_cmd == expected_raw_cmd
@@ -272,7 +272,7 @@ def test_cmd_empty_response(baseclient_inst_mock):
 
     expected_raw_cmd = (
         "set CMD_RETCODE [ "
-        'catch cmd_with_empty_response CMD_OUTPUT ] ; '
+        "catch cmd_with_empty_response CMD_OUTPUT ] ; "
         'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
     )
     assert e.value.raw_cmd == expected_raw_cmd

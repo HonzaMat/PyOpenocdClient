@@ -41,7 +41,7 @@ def test_commands_with_special_chars(openocd_process):
     with PyOpenocdClient() as ocd:
         ocd.cmd('set S "\n\r\t{}{ \\"\'\\[]\\$var\\\\"')
 
-        assert ocd.cmd('string length $S').out == "16"
+        assert ocd.cmd("string length $S").out == "16"
 
         assert ocd.cmd('expr {[string index $S 0] eq "\\n"}').out == "1"
         assert ocd.cmd('expr {[string index $S 1] eq "\\r"}').out == "1"
@@ -50,7 +50,7 @@ def test_commands_with_special_chars(openocd_process):
         assert ocd.cmd('expr {[string index $S 4] eq "\\}"}').out == "1"
         assert ocd.cmd('expr {[string index $S 5] eq "\\{"}').out == "1"
         assert ocd.cmd('expr {[string index $S 6] eq " "}').out == "1"
-        assert ocd.cmd('expr {[string index $S 7] eq "\\\""}').out == "1"
+        assert ocd.cmd('expr {[string index $S 7] eq "\\""}').out == "1"
         assert ocd.cmd('expr {[string index $S 8] eq "\'"}').out == "1"
         assert ocd.cmd('expr {[string index $S 9] eq "\\["}').out == "1"
         assert ocd.cmd('expr {[string index $S 10] eq "]"}').out == "1"
