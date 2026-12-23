@@ -387,8 +387,20 @@ def test_remove_all_wp(ocd):
 
 
 def test_echo(ocd):
-    ocd.echo("Some text to print")
-    ocd.cmd.assert_called_once_with("echo {Some text to print}")
+    ocd.echo("")
+    ocd.cmd.assert_called_once_with('echo ""')
+    ocd.cmd.reset_mock()
+
+    ocd.echo("Hello")
+    ocd.cmd.assert_called_once_with("echo Hello")
+    ocd.cmd.reset_mock()
+
+    ocd.echo("Two words")
+    ocd.cmd.assert_called_once_with('echo "Two words"')
+    ocd.cmd.reset_mock()
+
+    ocd.echo('Special chars: {[$"')
+    ocd.cmd.assert_called_once_with('echo "Special chars: \\{\\[\\$\\""')
 
 
 def test_version(ocd):
@@ -410,7 +422,10 @@ def test_version_tuple_2(ocd):
 
 
 def test_version_tuple_3(ocd):
-    version_str = "xPack Open On-Chip Debugger 0.12.0+dev-01557-gdd1758272-dirty (2024-04-02-07:27)"  # noqa: E501
+    version_str = (
+        "xPack Open On-Chip Debugger "
+        "0.12.0+dev-01557-gdd1758272-dirty (2024-04-02-07:27)"
+    )
     ocd.cmd.return_value = _prepare_command_result(version_str)
     assert ocd.version_tuple() == (0, 12, 0)
 

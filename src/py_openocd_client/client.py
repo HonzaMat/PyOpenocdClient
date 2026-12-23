@@ -223,7 +223,7 @@ class PyOpenocdClient:
 
         # Older OpenOCD versions - prior to 93f16eed4(*) - incorrectly trimmed trailing
         # whitespace from the string passed to the return command. Work around this bug
-        # by wrapping the string by non-whitespace characters.
+        # by wrapping the string by non-whitespace characters '<' and '>'.
         # (*): https://review.openocd.org/c/openocd/+/9084
         raw_cmd += 'return "<$CMD_RETCODE,$CMD_OUTPUT>" ; '
 
