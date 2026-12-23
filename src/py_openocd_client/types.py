@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Jan Matyas <info@janmatyas.net>
 # SPDX-License-Identifier: MIT
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 
@@ -17,21 +17,13 @@ class OcdCommandResult:
     modifies that command..
     """
 
-    retcode: int
-    """
-    Return code of the original Tcl command.
-
-    A value of zero means successfully completed command. A non-zero value indicates
-    that the command failed.
-    """
-
     cmd: str
     """
     The original Tcl command -- as provided by the caller
     to :meth:`PyOpenocdClient.cmd`.
     """
 
-    raw_cmd: str
+    raw_cmd: str = field(repr=False)
     """
     The "raw" Tcl script that was actually sent by PyOpenocdClient to OpenOCD
     for execution.
@@ -39,6 +31,14 @@ class OcdCommandResult:
     This is typically the original Tcl command wrapped in additional Tcl code,
     so that PyOpenocdClient is able to retrieve *both* the textual output and
     the return code of the original Tcl command.
+    """
+
+    retcode: int
+    """
+    Return code of the original Tcl command.
+
+    A value of zero means successfully completed command. A non-zero value indicates
+    that the command failed.
     """
 
     out: str

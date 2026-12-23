@@ -30,7 +30,7 @@ def ocd() -> PyOpenocdClient:
 
 def _prepare_command_result(out) -> OcdCommandResult:
     return OcdCommandResult(
-        retcode="0", cmd="cmd_placeholder", raw_cmd="raw_cmd_placeholder", out=out
+        cmd="cmd_placeholder", raw_cmd="raw_cmd_placeholder", retcode="0", out=out
     )
 
 
@@ -497,7 +497,9 @@ def test_shutdown_out_of_range(ocd):
 
 def test_shutdown_tolerates_nonzero_return(ocd):
     ocd.disconnect = mock.Mock()
-    cmd_result = OcdCommandResult(4, "shutdown", "...", "some dummy output")
+    cmd_result = OcdCommandResult(
+        cmd="shutdown", raw_cmd="...", retcode=4, out="some dummy output"
+    )
     ocd.cmd.side_effect = [OcdCommandFailedError(cmd_result)]
     ocd.shutdown()
     ocd.cmd.assert_called_once_with("shutdown")
