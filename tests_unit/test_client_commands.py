@@ -30,7 +30,7 @@ def ocd() -> PyOpenocdClient:
 
 def _prepare_command_result(out) -> OcdCommandResult:
     return OcdCommandResult(
-        retcode="0", cmd="cmd_placeholder", raw_cmd="raw_cmd_placeholder", out=out
+        cmd="cmd_placeholder", raw_cmd="raw_cmd_placeholder", retcode="0", out=out
     )
 
 
