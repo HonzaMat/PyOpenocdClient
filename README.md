@@ -38,13 +38,20 @@ to send Tcl commands to OpenOCD from non-Python software, such as shell scripts.
 
 ## Quick instructions
 
-Install PyOpenocdClient package using Pip:
+PyOpenocdClient can be used as a Python package or as a standalone command-line tool.
+
+### Usage from Python
+
+Install the PyOpenocdClient package into the virtual environment of your project:
 
 ```bash
 $ python3 -m pip install PyOpenocdClient
 ```
 
-Basic usage from Python:
+If you use `poetry` or `uv` to manage your dependencies, use that tool instead to add
+PyOpenocdClient to your project.
+
+Then use PyOpenocdClient from your Python programs as follows:
 
 ```python
 from py_openocd_client import PyOpenocdClient
@@ -57,7 +64,17 @@ with PyOpenocdClient(host="localhost", port=6666) as ocd:
     # ...
 ```
 
-Basic usage from a command-line or shell scripts:
+### Usage from command line
+
+Install PyOpenocdClient using `pipx` or `uv`:
+
+```bash
+$ pipx install PyOpenocdClient
+# or
+$ uv tool install PyOpenocdClient
+```
+
+Then you can communicate with OpenOCD via the `openocd_cmd` utility as follows:
 
 ```bash
 

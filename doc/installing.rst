@@ -4,36 +4,31 @@
 Installation
 ============
 
-|
+PyOpenocdClient can be installed and used in two ways:
 
-Installing PyOpenocdClient via Pip
-----------------------------------
+- as a Python package from other Python programs,
+- as a standalone command-line tool.
 
-The PyOpenocdClient package can be downloaded and installed via Pip
-from the official PyPI package index:
+
+Installing PyOpenocdClient as a Python package
+----------------------------------------------
+
+Install PyOpenocdClient via pip from the official PyPI package index:
 
 .. code-block:: bash
 
     $ python3 -m pip install PyOpenocdClient
 
-|
+The package should preferably be installed to the virtual environment
+of your project. If you manage your dependencies using ``poetry``, ``uv``
+or a similar tool, use that tool instead of ``pip`` to add PyOpenocdClient to your project.
 
-Installing PyOpenocdClient from source
---------------------------------------
+After the installation, you can start using PyOpenocdClient from your Python programs.
+See :ref:`quickstart_for_python` for further information.
 
-.. note::
-    This installation method is recommended for advanced users only.
 
-Alternatively, PyOpenocdClient can be installed directly from the source code.
-This may be useful for experiments or when making own contributions to PyOpenocdClient.
+Installing PyOpenocdClient as a command-line tool
+-------------------------------------------------
 
-.. code-block:: bash
-
-    $ git clone https://github.com/HonzaMat/PyOpenocdClient.git
-    $ cd PyOpenocdClient
-
-    # Optionally, check out a specific revision
-    # git checkout 0.1.0
-
-    $ python3 -m pip install .
-
+For installation and use of the ``openocd_cmd`` tool that is shipped
+with PyOpenocdClient, please see the section :ref:`console_utility`.

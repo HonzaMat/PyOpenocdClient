@@ -33,3 +33,9 @@ supported by OpenOCD can be found in the `OpenOCD documentation`_.
    apidocs
    console_utility
    Changelog<changelog>
+
+.. toctree::
+   :caption: Other Links:
+
+   GitHub Repository <https://github.com/HonzaMat/PyOpenocdClient>
+   Bugs & Issues <https://github.com/HonzaMat/PyOpenocdClient/issues>

@@ -8,15 +8,15 @@ Unreleased
 ----------
 
 * openocd_cmd: When using a Tcl command error code as the exit code
-  of ``openocd_cmd`` utility, squeeze it to a safe, well-defined range 1..90. (`#67`_)
+  of the ``openocd_cmd`` utility, squeeze it into a safe, well-defined range of 1..90. (`#67`_)
 * Fix: Ensure all bytes of a command are always sent. (`#68`_)
-* Fix: Close socket when connect() is unsuccessful. (`#68`_)
-* Add new parameter `timeout` to connect() method. (`#68`_)
+* Fix: Close the socket when ``connect()`` is unsuccessful. (`#68`_)
+* Add a new ``timeout`` parameter to the ``connect()`` method. (`#68`_)
 * Fix: When composing Tcl command (e.g. via ``catch`` or ``capture``), escape the nested command. (`#71`_)
 * Fix: Escape user-provided string values before they are used as Tcl command parameters. (`#71`_)
 * Fix: Disallow special characters ``\x00`` (null) and ``\x1a`` (command delimiter) in user-provided commands. (`#71`_)
-* Fix: Correct handling of potential spaces in register names passed to ``get_reg()``. (`#71`_)
-* Change the order of fields in ``OcdCommandResult``. (`#72`_)
+* Fix: Correctly handle potential spaces in register names passed to ``get_reg()``. (`#71`_)
+* Change the order of the fields in ``OcdCommandResult``. (`#72`_)
 * Don't print ``raw_cmd`` in ``OcdCommandResult.repr()``. (`#72`_)
 
 .. _#67: https://github.com/HonzaMat/PyOpenocdClient/pull/67
