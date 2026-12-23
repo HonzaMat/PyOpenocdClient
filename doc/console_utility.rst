@@ -1,10 +1,10 @@
 .. SPDX-FileCopyrightText: 2026 Jan Matyas <info@janmatyas.net>
    SPDX-License-Identifier: MIT
 
+.. _console_utility:
+
 Console utility "openocd_cmd"
 =============================
-
-.. _console_utility:
 
 .. versionadded:: 0.2.0
 
@@ -12,6 +12,33 @@ The PyOpenocdClient package includes a console utility called ``openocd_cmd``.
 
 This console program can be used to send Tcl commands to OpenOCD from command-line,
 shell scripts or other non-Python programs.
+
+
+Installing "openocd_cmd"
+------------------------
+
+The recommended approach is to install PyOpenocdClient using the `pipx`_ or `uv`_ tools:
+
+.. code-block:: bash
+
+    $ pipx install PyOpenocdClient
+
+    # or
+
+    $ uv tool install PyOpenocdClient
+
+Either of these tools will install PyOpenocdClient into a standalone virtual
+environment. They also make the ``openocd_cmd`` utility available on the command
+line:
+
+.. code-block:: bash
+
+    $ openocd_cmd --help
+
+Further documentation for ``openocd_cmd`` can be found in :ref:`console_utility`.
+
+.. _pipx: https://pipx.pypa.io/
+.. _uv: https://docs.astral.sh/uv/
 
 
 Synopsis

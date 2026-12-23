@@ -42,7 +42,7 @@ PyOpenocdClient can be used as a Python package or as a standalone command-line 
 
 ### Usage from Python
 
-Install PyOpenocdClient package using into the virtual environment of your project:
+Install the PyOpenocdClient package into the virtual environment of your project:
 
 ```bash
 $ python3 -m pip install PyOpenocdClient
@@ -74,7 +74,7 @@ $ pipx install PyOpenocdClient
 $ uv tool install PyOpenocdClient
 ```
 
-Then you can communicate with OpenOCD via `openocd_cmd` utility as follows:
+Then you can communicate with OpenOCD via the `openocd_cmd` utility as follows:
 
 ```bash
 

@@ -1,10 +1,10 @@
 .. SPDX-FileCopyrightText: 2026 Jan Matyas <info@janmatyas.net>
    SPDX-License-Identifier: MIT
 
+.. _quickstart_for_python:
+
 Quickstart for Python
 =====================
-
-.. _quickstart_for_python:
 
 Configuring OpenOCD for Tcl connections
 ---------------------------------------
