@@ -403,11 +403,11 @@ def test_echo(ocd):
     ocd.cmd.assert_called_once_with('echo "Multiple special chars: \\{\\[\\$\\""')
     ocd.cmd.reset_mock()
 
-    ocd.echo(']')
+    ocd.echo("]")
     ocd.cmd.assert_called_once_with('echo "]"')
     ocd.cmd.reset_mock()
 
-    ocd.echo(';')
+    ocd.echo(";")
     ocd.cmd.assert_called_once_with('echo ";"')
 
 
