@@ -279,7 +279,7 @@ class _PyOpenocdBaseClient:
         assert len(c) == 1
 
         ord_num = ord(c)
-        esc_seq = f"\\\\x{ord_num:02x}"
+        esc_seq = f"\\x{ord_num:02x}"
 
         if c in cmd:
             raise ValueError(

@@ -97,11 +97,11 @@ def test_echo_with_capture_multiline(openocd_process):
 
 def test_echo_with_capture_special_chars(openocd_process):
     with PyOpenocdClient() as ocd:
-        result = ocd.cmd('echo "Special chars: {\\[\\$\\""', capture=True)
+        result = ocd.cmd('echo "Special chars: {\\[\\$\\]]""', capture=True)
         assert result.retcode == 0
 
         # "echo" appends \n at the end
-        assert result.out == 'Special chars: {[$"\n'
+        assert result.out == 'Special chars: {[$]]"\n'
 
 
 def test_failed_cmd(openocd_process):

@@ -399,8 +399,16 @@ def test_echo(ocd):
     ocd.cmd.assert_called_once_with('echo "Two words"')
     ocd.cmd.reset_mock()
 
-    ocd.echo('Special chars: {[$"')
-    ocd.cmd.assert_called_once_with('echo "Special chars: \\{\\[\\$\\""')
+    ocd.echo('Multiple special chars: {[$"')
+    ocd.cmd.assert_called_once_with('echo "Multiple special chars: \\{\\[\\$\\""')
+    ocd.cmd.reset_mock()
+
+    ocd.echo(']')
+    ocd.cmd.assert_called_once_with('echo "]"')
+    ocd.cmd.reset_mock()
+
+    ocd.echo(';')
+    ocd.cmd.assert_called_once_with('echo ";"')
 
 
 def test_version(ocd):

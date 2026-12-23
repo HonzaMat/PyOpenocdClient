@@ -26,8 +26,10 @@ _TCL_ESCAPE_MAP = {
 
 _TCL_ESCAPE_TABLE = str.maketrans(_TCL_ESCAPE_MAP)
 
-# ';' is command delimiter
-_TCL_SPECIAL_CHARS = list(_TCL_ESCAPE_MAP.keys()) + [";"]
+# ';' would become a command delimiter, so must be quoted.
+# ']' would prematurily close any enclosing command subsitution [...],
+# so it must be quoted, too.
+_TCL_SPECIAL_CHARS = list(_TCL_ESCAPE_MAP.keys()) + [";", "]"]
 
 
 def _contains_whitespace(s: str) -> bool:
@@ -42,7 +44,7 @@ def needs_tcl_escaping(s: str) -> bool:
     return _contains_whitespace(s) or _contains_tcl_special_char(s)
 
 
-def _get_tcl_double_quoted_word(s: str) -> str:
+def _tcl_double_quoted(s: str) -> str:
     return '"' + s.translate(_TCL_ESCAPE_TABLE) + '"'
 
 
@@ -62,4 +64,4 @@ def tcl_escape_str(s: str) -> str:
     if s == "":
         return '""'
 
-    return _get_tcl_double_quoted_word(s) if needs_tcl_escaping(s) else s
+    return _tcl_double_quoted(s) if needs_tcl_escaping(s) else s
