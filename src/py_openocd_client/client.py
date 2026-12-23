@@ -353,8 +353,17 @@ class PyOpenocdClient:
         If ``force`` is set to true, the value of the register is read directly
         from the target, as opposed to reading it from OpenOCD's internal cache.
         """
+
         force_arg = "-force " if force else ""
-        cmd = f"dict get [ get_reg {force_arg}{esc(reg_name)} ] {esc(reg_name)}"
+
+        # The command "get_reg" accepts a list of register names.
+        # Use [list register_name] as a safe way how to construct a single-element
+        # list from any string, even should there be whitespace.
+        #
+        # The command "get_reg" produces a dictionary of register name & value pairs.
+        # Use "dict get" to just get the value and drop the name.
+
+        cmd = f"dict get [get_reg {force_arg}[list {esc(reg_name)}]] {esc(reg_name)}"
 
         result = self.cmd(cmd)
         reg_value = result.out.strip()
