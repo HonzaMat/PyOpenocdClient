@@ -4,6 +4,8 @@
 Console utility "openocd_cmd"
 =============================
 
+.. _console_utility:
+
 .. versionadded:: 0.2.0
 
 The PyOpenocdClient package includes a console utility called ``openocd_cmd``.

@@ -4,6 +4,8 @@
 Quickstart for Python
 =====================
 
+.. _quickstart_for_python:
+
 Configuring OpenOCD for Tcl connections
 ---------------------------------------
 
