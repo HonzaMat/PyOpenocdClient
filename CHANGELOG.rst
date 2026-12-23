@@ -4,8 +4,8 @@
 Changelog for PyOpenocdClient
 =============================
 
-Unreleased
-----------
+Release 0.3.0 (Dec 23, 2026)
+----------------------------
 
 * openocd_cmd: When using a Tcl command error code as the exit code
   of the ``openocd_cmd`` utility, squeeze it into a safe, well-defined range of 1..90. (`#67`_)
